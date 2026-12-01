@@ -202,6 +202,33 @@ pub fn translate(name: String) -> String {
     translate_locale(name, &locale)
 }
 
+fn brand_translated_text(text: &str, display_name: &str, name: &str) -> String {
+    let mut s = text.to_string();
+    // Never rewrite text that names a product on the OTHER side of a connection.
+    if display_name != "RustDesk"
+        && s.contains("RustDesk")
+        && !name.starts_with("upgrade_rustdesk_server_pro")
+        && !name.starts_with("upgrade_remote_rustdesk_client_to_")
+        && name != "powered_by_me"
+    {
+        if !display_name.contains("RustDesk") {
+            s = s.replace("RustDesk", display_name);
+        } else {
+            // https://github.com/rustdesk/rustdesk-server-pro/issues/845
+            // If the display name contains "RustDesk" (e.g., "RustDesk-Admin"), avoid replacing
+            // "RustDesk" inside the already-substituted name ("RustDesk-Admin-Admin").
+            // The app name only contains alphanumeric and hyphen.
+            const PLACEHOLDER: &str = "#A-P-P-N-A-M-E#";
+            if !s.contains(PLACEHOLDER) {
+                s = s.replace(display_name, PLACEHOLDER);
+                s = s.replace("RustDesk", display_name);
+                s = s.replace(PLACEHOLDER, display_name);
+            }
+        }
+    }
+    s
+}
+
 pub fn translate_locale(name: String, locale: &str) -> String {
     let lang = resolve_lang(
         &hbb_common::config::LocalConfig::get_option("lang"),
@@ -266,38 +293,13 @@ pub fn translate_locale(name: String, locale: &str) -> String {
         _ => en::T.deref(),
     };
     let (name, placeholder_value) = extract_placeholder(&name);
+    let display_name = crate::get_display_name();
     let replace = |s: &&str| {
         let mut s = s.to_string();
         if let Some(value) = placeholder_value.as_ref() {
             s = s.replace("{}", &value);
         }
-        let display_name = crate::get_display_name();
-        if display_name != "RustDesk"
-            && s.contains("RustDesk")
-            && !name.starts_with("upgrade_rustdesk_server_pro")
-            && name != "powered_by_me"
-        {
-            if !display_name.contains("RustDesk") {
-                s = s.replace("RustDesk", &display_name);
-            } else {
-                // https://github.com/rustdesk/rustdesk-server-pro/issues/845
-                // If the display name contains "RustDesk" (e.g., "RustDesk-Admin"), we need to
-                // avoid replacing "RustDesk" within the already-substituted name, which would
-                // cause duplication like "RustDesk-Admin" -> "RustDesk-Admin-Admin".
-                //
-                // The app name only contains alphanumeric and hyphen.
-                const PLACEHOLDER: &str = "#A-P-P-N-A-M-E#";
-                if !s.contains(PLACEHOLDER) {
-                    s = s.replace(&display_name, PLACEHOLDER);
-                    s = s.replace("RustDesk", &display_name);
-                    s = s.replace(PLACEHOLDER, &display_name);
-                } else {
-                    // It's very unlikely to reach here.
-                    // Skip replacement to avoid incorrect result.
-                }
-            }
-        }
-        s
+        brand_translated_text(&s, &display_name, &name)
     };
     if let Some(v) = m.get(&name as &str) {
         if !v.is_empty() {
@@ -465,8 +467,8 @@ mod test {
     fn test_translations_spell_the_app_name_as_rustdesk() {
         use super::*;
 
-        // translate() swaps the exact "RustDesk" for a custom client's name, so any other
-        // spelling stays visible in custom clients.
+        // translate() swaps the exact "RustDesk" for the display name (stock or custom), so any
+        // other spelling stays visible.
         let re = hbb_common::regex::Regex::new(r"(?i)\brus?t?desk\b").unwrap();
         for table in [&*da::T, &*el::T, &*es::T, &*nl::T, &*uk::T] {
             for (key, value) in table.iter() {
@@ -496,5 +498,42 @@ mod test {
                 }
             }
         }
+    }
+
+    #[test]
+    fn test_brand_translated_text_stock_and_exclusions() {
+        use super::*;
+        assert_eq!(
+            brand_translated_text(
+                "Connecting to the RustDesk network...",
+                "FocusDesk",
+                "connecting_status"
+            ),
+            "Connecting to the FocusDesk network..."
+        );
+        assert_eq!(
+            brand_translated_text("Powered by RustDesk", "FocusDesk", "powered_by_me"),
+            "Powered by RustDesk"
+        );
+        assert_eq!(
+            brand_translated_text(
+                "Please upgrade the RustDesk client to version {} or newer on the remote side!",
+                "FocusDesk",
+                "upgrade_remote_rustdesk_client_to_{}_tip"
+            ),
+            "Please upgrade the RustDesk client to version {} or newer on the remote side!"
+        );
+    }
+
+    #[test]
+    fn test_brand_translated_text_custom_name_containing_rustdesk() {
+        use super::*;
+        let branded = brand_translated_text(
+            "Connecting to the RustDesk network...",
+            "RustDesk-Admin",
+            "connecting_status",
+        );
+        assert_eq!(branded, "Connecting to the RustDesk-Admin network...");
+        assert!(!branded.contains("Admin-Admin"));
     }
 }
