@@ -15,8 +15,8 @@ script:
 AppDir:
   path: ./AppDir
   app_info:
-    id: rustdesk
-    name: rustdesk
+    id: focusdesk
+    name: FocusDesk
     icon: rustdesk
     version: 1.5.3
     exec: usr/share/rustdesk/rustdesk

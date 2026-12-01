@@ -355,7 +355,7 @@ Depends: libgtk-3-0t64 | libgtk-3-0, libxcb-randr0, libxdo3 | libxdo4, libxfixes
 Recommends: libayatana-appindicator3-1, libdrm2 (>= 2.4.101), libegl1, libgles2
 Conflicts: rustdesk-unattended-wayland
 Replaces: rustdesk-unattended-wayland
-Description: A remote control software.
+Description: FocusDesk remote desktop software.
 
 """ % (version, get_deb_arch(), get_deb_extra_depends())
     file = open(control_file_path, "w")

@@ -737,8 +737,9 @@ pub mod service {
         leds.insert(evdev::LedType::LED_SCROLLL);
         let mut miscs = AttributeSet::<evdev::MiscType>::new();
         miscs.insert(evdev::MiscType::MSC_SCAN);
+        let keyboard_name = format!("{} UInput Keyboard", crate::get_display_name());
         let keyboard = VirtualDeviceBuilder::new()?
-            .name("RustDesk UInput Keyboard")
+            .name(&keyboard_name)
             .with_keys(&keys)?
             .with_leds(&leds)?
             .with_miscs(&miscs)?

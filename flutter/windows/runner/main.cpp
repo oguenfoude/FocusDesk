@@ -94,7 +94,10 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
 
   // Uri links dispatch
-  HWND hwnd = ::FindWindowW(getWindowClassName(), app_name.c_str());
+  // The Flutter side titles the window with the display brand: see getWindowName()
+  // in flutter/lib/common.dart. Match that title so URI dispatch finds the window.
+  std::wstring window_name = app_name == L"RustDesk" ? L"FocusDesk" : app_name;
+  HWND hwnd = ::FindWindowW(getWindowClassName(), window_name.c_str());
   if (hwnd != NULL) {
     // Allow multiple flutter instances when being executed by parameters
     // contained in whitelists.

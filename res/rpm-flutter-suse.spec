@@ -1,7 +1,7 @@
 Name:       rustdesk
 Version:    1.5.3
 Release:    0
-Summary:    RPM package
+Summary:    FocusDesk RPM package
 License:    GPL-3.0
 URL:        https://rustdesk.com
 Vendor:     rustdesk <info@rustdesk.com>
@@ -16,7 +16,7 @@ Provides:   libdesktop_drop_plugin.so()(64bit), libdesktop_multi_window_plugin.s
 # https://docs.fedoraproject.org/en-US/packaging-guidelines/Scriptlets/
 
 %description
-The best open-source remote desktop client software, written in Rust.
+FocusDesk is an open-source remote desktop client based on RustDesk, written in Rust.
 
 %prep
 # we have no source, so nothing here
