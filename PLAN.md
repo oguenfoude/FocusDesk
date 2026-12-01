@@ -1,0 +1,73 @@
+# FocusDesk build and verification plan
+
+## Scope
+
+FocusDesk is the display brand of a RustDesk fork. The internal identity stays
+`RustDesk` / `com.carriez`: `APP_NAME`, `ORG`, config and state dirs, IPC names,
+`rustdesk://` scheme, protocol, rendezvous/API/update URLs, update metadata,
+Windows internal name/exe/service/registry, Android namespace and JNI symbols,
+macOS `PRODUCT_NAME`, Linux install paths, package names and Flatpak id are
+unchanged. This keeps upgrades, installed data and upstream merges working.
+
+User-facing text renders through `get_display_name()` (Rust) or the `appName`
+getter (Dart). Bundle/application ids are `com.focusdesk.app` on Android (applicationId),
+iOS and macOS (`PRODUCT_BUNDLE_IDENTIFIER`).
+
+## Repository
+
+- `origin`: `https://github.com/oguenfoude/FocusDesk.git` (private). Its `master`
+  holds the earlier planning docs and is NOT overwritten.
+- `upstream`: `https://github.com/rustdesk/rustdesk.git`.
+- Work branch: `focusdesk-rebrand`.
+
+## Local toolchain (pinned by CI)
+
+- Rust 1.75, Flutter 3.24.5 (app) and 3.22.3 (bridge codegen),
+  `flutter_rust_bridge_codegen` 1.80.1, `cargo-expand` 1.0.95, vcpkg `x64-linux`.
+- `VCPKG_ROOT=/home/focus/vcpkg`; submodule `libs/hbb_common` checked out.
+
+## Commands
+
+```sh
+# generated bridge files (gitignored; required before any --features flutter build)
+bash /tmp/opencode/verify.sh bridge
+
+# release app + Rust lib
+bash /tmp/opencode/build.sh
+
+# gates from ci.yml / flutter-build.yml
+bash /tmp/opencode/verify.sh rust
+bash /tmp/opencode/verify.sh dart
+
+# two-peer E2E: isolated by netns, Xvfb and config dirs
+bash /tmp/opencode/e2e/e2e.sh setup
+bash /tmp/opencode/e2e/e2e.sh start a
+bash /tmp/opencode/e2e/e2e.sh start b
+bash /tmp/opencode/e2e/e2e.sh id a
+bash /tmp/opencode/e2e/e2e.sh id b
+bash /tmp/opencode/e2e/e2e.sh configure a
+bash /tmp/opencode/e2e/e2e.sh configure b
+bash /tmp/opencode/e2e/e2e.sh connect b 10.99.0.1          # B controls A
+bash /tmp/opencode/e2e/e2e.sh connect a 10.99.0.2          # A controls B
+bash /tmp/opencode/e2e/e2e.sh connect b <A-ID>             # rendezvous ID mode
+bash /tmp/opencode/e2e/e2e.sh connect a 10.99.0.2 ft       # file transfer
+bash /tmp/opencode/e2e/e2e.sh sockets
+bash /tmp/opencode/e2e/e2e.sh shot a after-b-to-a
+bash /tmp/opencode/e2e/e2e.sh shot b after-a-to-b
+bash /tmp/opencode/e2e/e2e.sh teardown
+```
+
+Evidence is written to `/tmp/opencode/e2e/` (`e2e.log`, `peer-a.log`,
+`peer-b.log`, screenshots).
+
+## Known limits
+
+- Windows/macOS/Android build and installer cannot be produced on this Linux
+  host. Those platform changes are validated statically (XML/plist/pbxproj
+  checks) only. The Windows PC on Tailscale (`win-l1kkatf985g`) is reachable but
+  SSH accepts public keys only and no key is installed; WinRM 5985 requires
+  credentials not available here.
+- Artwork/logo replacement, store metadata, version bump, signing and release
+  publishing are out of scope.
+- Changing `APP_NAME`, `ORG`, package names, Flatpak id, URI scheme or update
+  metadata later requires a data-migration plan.
