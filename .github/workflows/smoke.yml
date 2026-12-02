@@ -1,0 +1,7 @@
+name: smoke
+on: workflow_dispatch
+jobs:
+  smoke:
+    runs-on: windows-latest
+    steps:
+      - run: echo hello-from-windows
