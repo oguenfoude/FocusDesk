@@ -14,10 +14,10 @@ jobs:
   build-windows-x64:
     runs-on: windows-2022
     steps:
-      - name: Checkout source (release-build carries generated bridge files)
+      - name: Checkout source (main carries generated bridge files)
         uses: actions/checkout@v4
         with:
-          ref: release-build
+          ref: main
           submodules: recursive
 
       - name: Install Flutter
