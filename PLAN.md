@@ -60,6 +60,15 @@ bash /tmp/opencode/e2e/e2e.sh teardown
 Evidence is written to `/tmp/opencode/e2e/` (`e2e.log`, `peer-a.log`,
 `peer-b.log`, screenshots).
 
+## Verification status (2026-12-02)
+
+- `bash /tmp/opencode/verify.sh bridge` → `bridge ok`; generated files are gitignored.
+- `cargo +1.75 build --locked --features flutter,drm,drm-wake --lib --release` → `Finished release ... in 44m 24s`.
+- `flutter pub get --enforce-lockfile` (3.24.5) → dependencies resolved; `flutter analyze` → 313 info-level findings, zero errors/warnings (none in changed files).
+- `flutter test --timeout 60s` → `All tests passed!` (194 tests, 1 skipped).
+- `flutter build linux --release` → `✓ Built build/linux/x64/release/bundle/rustdesk`.
+- Two-peer E2E on a 10.99.0.0/24 network namespace pair: direct IP B→A and A→B, file transfer A→B, and rendezvous ID B→A all connected and authenticated; screenshots and socket traces in `/tmp/opencode/e2e/RESULTS.md`.
+
 ## Known limits
 
 - Windows/macOS/Android build and installer cannot be produced on this Linux
