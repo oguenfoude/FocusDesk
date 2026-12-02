@@ -67,7 +67,12 @@ Evidence is written to `/tmp/opencode/e2e/` (`e2e.log`, `peer-a.log`,
 - `flutter pub get --enforce-lockfile` (3.24.5) → dependencies resolved; `flutter analyze` → 313 info-level findings, zero errors/warnings (none in changed files).
 - `flutter test --timeout 60s` → `All tests passed!` (194 tests, 1 skipped).
 - `flutter build linux --release` → `✓ Built build/linux/x64/release/bundle/rustdesk`.
-- Two-peer E2E on a 10.99.0.0/24 network namespace pair: direct IP B→A and A→B, file transfer A→B, and rendezvous ID B→A all connected and authenticated; screenshots and socket traces in `/tmp/opencode/e2e/RESULTS.md`.
+- Two-peer E2E on a 10.99.0.0/24 network namespace pair: direct IP B→A and A→B, file transfer A→B, and rendezvous ID B→A all connected and authenticated; screenshots and socket traces in `/tmp/opencode/e2e/RESULTS.md`. Test netns, processes, Xvfb and iptables rules were removed afterwards.
+- Rust CI gates (all exit 0):
+  - `cargo +1.75 test --workspace --no-fail-fast` — one first-run flake in `-p hbb_common --lib`; isolated rerun passed 110 tests; full workspace rerun passed (141 + 232 + others).
+  - `cargo +1.75 test --lib --features drm,drm-wake` — 269 passed, 1 ignored.
+  - `cargo +1.75 test -p scrap --features drm` — 20 passed.
+  - `cargo +1.75 test -p clipboard --features unix-file-copy-paste` — 21 passed.
 
 ## Known limits
 
