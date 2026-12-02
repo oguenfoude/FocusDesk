@@ -487,6 +487,7 @@ mod test {
 
     #[test]
     fn test_only_english_and_french_are_offered() {
+        use super::*;
         assert_eq!(LANGS, &[("en", "English"), ("fr", "Français")]);
     }
 }
